@@ -1,0 +1,12 @@
+{
+  "id": "GHPCModsMenu",
+  "name": "GHPC Mods Menu",
+  "category": "systems",
+  "version": "1.1.0",
+  "date": "30.12.2026",
+  "author": "ZVerOboy125",
+  "description": "Панель модов в главном меню GHPC: список модов, включение и отключение, поиск, категории, обновление с GitHub и страница подробностей мода.",
+  "github": "",
+  "steam": "",
+  "image": "GHPCModsMenu.png"
+}

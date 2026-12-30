@@ -1,0 +1,52 @@
+GHPC Mods Menu (GHPCModsMenu) v1.1.0
+Copyright (c) 2026 ZVerOboy125
+
+Author / owner: ZVerOboy125
+Boosty: https://boosty.to/zveroboy125
+GitHub: https://github.com/ikor-1
+Steam: https://steamcommunity.com/id/ZVerOboy125
+
+===============================================================================
+MIT License
+===============================================================================
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+===============================================================================
+Third-party notices
+===============================================================================
+
+- The MIT License above applies to the GHPC Mods Menu code, documentation and
+  original files created by ZVerOboy125. The author and copyright holder of
+  GHPC Mods Menu is ZVerOboy125.
+
+- Gunner, HEAT, PC! (GHPC), its name, logo and game materials belong to
+  Radian Simulations LLC and their respective owners. This mod is not
+  affiliated with or endorsed by Radian Simulations LLC.
+
+- The mod icon/cover (GHPCModsMenu.png) uses GHPC-style imagery and the GHPC
+  logo for identification of this mod. GHPC names, logo and game materials
+  remain the property of their owners and are not covered by the MIT License.
+
+- MelonLoader, Mono.Cecil, Newtonsoft.Json, Unity, Rewired, TextMeshPro and
+  other libraries and tools are the property of their respective authors.
+  They are not included in this mod package.
+
+- GHPC_Russian (Russian localization mod) is a separate mod by ZVerOboy125.
+  It is not included in this package and is not modified by GHPC Mods Menu.
