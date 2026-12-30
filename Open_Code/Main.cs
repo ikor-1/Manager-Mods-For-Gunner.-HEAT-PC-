@@ -2673,31 +2673,31 @@ namespace GHPCModsMenu
             }
 
             ModEntry entry = m;
-            AddButton(parent, "Back", Tr("Назад", "Back"), 44f, 676f, 120f, 42f, delegate
+            AddButton(parent, "Back", Tr("Назад", "Back"), 44f, 676f, 110f, 42f, delegate
             {
                 _detailPath = null;
                 _confirmDelete = null;
                 BuildContent();
             }, ColBtn, Color.white, 16f);
-            SubscribedButton(AddButton(parent, "Update", Tr("Обновить", "Update"), 172f, 676f, 210f, 42f, delegate
+            SubscribedButton(AddButton(parent, "Update", Tr("Обновить", "Update"), 152f, 676f, 160f, 42f, delegate
             {
                 _confirmDelete = null;
                 StartUpdateOneJob(entry);
             }, ColBtnUpdate, Color.white, 16f), m.IsSelf || _jobRunning);
             if (m.IsSelf)
             {
-                AddButton(parent, "Toggle", Tr("Включён", "Enabled"), 390f, 676f, 200f, 42f, null, ColBtnOn, Color.white, 16f).interactable = false;
+                AddButton(parent, "Toggle", Tr("Включён", "Enabled"), 320f, 676f, 160f, 42f, null, ColBtnOn, Color.white, 16f).interactable = false;
             }
             else
             {
-                AddButton(parent, "Toggle", m.Enabled ? Tr("Отключить", "Disable") : Tr("Включить", "Enable"), 390f, 676f, 200f, 42f, delegate
+                AddButton(parent, "Toggle", m.Enabled ? Tr("Отключить", "Disable") : Tr("Включить", "Enable"), 320f, 676f, 160f, 42f, delegate
                 {
                     _confirmDelete = null;
                     ToggleMod(entry);
                 }, m.Enabled ? ColBtnOn : ColBtn, Color.white, 16f);
             }
             bool confirming = _confirmDelete != null && string.Equals(_confirmDelete, entry.BasePath, StringComparison.OrdinalIgnoreCase);
-            SubscribedButton(AddButton(parent, "Delete", confirming ? Tr("Точно удалить?", "Really delete?") : Tr("Удалить", "Delete"), 598f, 676f, 160f, 42f, delegate
+            SubscribedButton(AddButton(parent, "Delete", confirming ? Tr("Точно удалить?", "Really delete?") : Tr("Удалить", "Delete"), 488f, 676f, 140f, 42f, delegate
             {
                 if (entry.IsSelf)
                 {
@@ -2714,13 +2714,14 @@ namespace GHPCModsMenu
             if (!string.IsNullOrEmpty(m.LinkUrl))
             {
                 string url = m.LinkUrl;
-                AddButton(parent, "OpenPage", Tr("Страница мода", "Mod page"), 766f, 676f, 230f, 42f, delegate { OpenUrl(url); }, ColBtn, Color.white, 16f);
+                AddButton(parent, "OpenPage", Tr("Страница мода", "Mod page"), 636f, 676f, 160f, 42f, delegate { OpenUrl(url); }, ColBtn, Color.white, 16f);
             }
             else
             {
-                AddButton(parent, "OpenPage", Tr("Нет ссылки", "No link"), 766f, 676f, 230f, 42f, null, ColBtn, Color.white, 16f).interactable = false;
+                AddButton(parent, "OpenPage", Tr("Нет ссылки", "No link"), 636f, 676f, 160f, 42f, null, ColBtn, Color.white, 16f).interactable = false;
             }
-            AddButton(parent, "Close", Tr("Закрыть", "Close"), 1004f, 676f, 132f, 42f, Close, ColBtn, Color.white, 16f);
+            AddButton(parent, "Support", Tr("Поддержать автора", "Support author"), 804f, 676f, 130f, 42f, delegate { OpenUrl("https://boosty.to/zveroboy125"); }, ColBtn, Color.white, 16f);
+            AddButton(parent, "Close", Tr("Закрыть", "Close"), 942f, 676f, 120f, 42f, Close, ColBtn, Color.white, 16f);
             _notice = null;
         }
 
