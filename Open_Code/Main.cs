@@ -357,7 +357,14 @@ namespace GHPCModsMenu
             while (match.Success)
             {
                 string key = match.Groups[1].Value;
-                string value = Regex.Replace(match.Groups[2].Value, "\\\\(.)", "$1");
+                string value = Regex.Replace(match.Groups[2].Value, "\\\\(.)", delegate (Match m)
+                {
+                    char c = m.Groups[1].Value.Length > 0 ? m.Groups[1].Value[0] : '\0';
+                    if (c == 'n') return "\n";
+                    if (c == 't') return "\t";
+                    if (c == 'r') return "\r";
+                    return m.Groups[1].Value;
+                });
                 if (!result.ContainsKey(key))
                 {
                     result[key] = value;
@@ -455,7 +462,14 @@ namespace GHPCModsMenu
                 }
                 foreach (Match item in Regex.Matches(arrayMatch.Groups[1].Value, "\"((?:[^\"\\\\]|\\\\.)*)\""))
                 {
-                    string value = Regex.Replace(item.Groups[1].Value, "\\\\(.)", "$1").Trim();
+                    string value = Regex.Replace(item.Groups[1].Value, "\\\\(.)", delegate (Match m)
+                    {
+                        char c = m.Groups[1].Value.Length > 0 ? m.Groups[1].Value[0] : '\0';
+                        if (c == 'n') return "\n";
+                        if (c == 't') return "\t";
+                        if (c == 'r') return "\r";
+                        return m.Groups[1].Value;
+                    }).Trim();
                     if (value.Length > 0 && !values.Contains(value))
                     {
                         values.Add(value);
@@ -2425,9 +2439,9 @@ namespace GHPCModsMenu
                 AddText(t, "Notice", noticeText, 18f, noticeColor, TextAnchor.MiddleCenter, 44f, 636f, 1092f, 30f, false, 18f);
             }
 
-            AddButton(t, "OpenFolder", Tr("Открыть папку Mods", "Open Mods folder"), 44f, 676f, 220f, 42f, OpenModsFolder, ColBtn, Color.white, 16f);
-            AddButton(t, "UpdateAll", Tr("Обновить все моды", "Update all mods"), 272f, 676f, 190f, 42f, StartUpdateAllJob, ColBtn, Color.white, 16f);
-            AddButton(t, "CheckUpdates", Tr("Проверить обновления", "Check for updates"), 470f, 676f, 200f, 42f, delegate
+            AddButton(t, "OpenFolder", Tr("Открыть папку Mods", "Open Mods folder"), 44f, 676f, 200f, 42f, OpenModsFolder, ColBtn, Color.white, 16f);
+            AddButton(t, "UpdateAll", Tr("Обновить все моды", "Update all mods"), 252f, 676f, 170f, 42f, StartUpdateAllJob, ColBtn, Color.white, 16f);
+            AddButton(t, "CheckUpdates", Tr("Проверить обновления", "Check for updates"), 430f, 676f, 180f, 42f, delegate
             {
                 if (_jobRunning)
                 {
@@ -2436,9 +2450,10 @@ namespace GHPCModsMenu
                 }
                 BeginJob("check", JobSnapshot());
             }, ColBtn, Color.white, 16f);
-            AddButton(t, "AllOn", Tr("Вкл. все", "Enable all"), 678f, 676f, 105f, 42f, delegate { SetAll(true); }, ColBtn, Color.white, 15f);
-            AddButton(t, "AllOff", Tr("Выкл. все", "Disable all"), 791f, 676f, 105f, 42f, delegate { SetAll(false); }, ColBtn, Color.white, 15f);
-            AddButton(t, "Close", Tr("Закрыть", "Close"), 904f, 676f, 170f, 42f, Close, ColBtn, Color.white, 17f);
+            AddButton(t, "AllOn", Tr("Вкл. все", "Enable all"), 618f, 676f, 90f, 42f, delegate { SetAll(true); }, ColBtn, Color.white, 15f);
+            AddButton(t, "AllOff", Tr("Выкл. все", "Disable all"), 716f, 676f, 90f, 42f, delegate { SetAll(false); }, ColBtn, Color.white, 15f);
+            AddButton(t, "Close", Tr("Закрыть", "Close"), 942f, 676f, 194f, 42f, Close, ColBtn, Color.white, 17f);
+            AddButton(t, "SupportMarked", "Support author", 390f, 724f, 200f, 42f, delegate { OpenUrl("https://boosty.to/zveroboy125"); }, ColBtn, Color.white, 16f);
 
             if (pages > 1)
             {
@@ -2606,7 +2621,16 @@ namespace GHPCModsMenu
             }
             string date = (shownDate == DateTime.MinValue) ? "—" : shownDate.ToString("dd.MM.yyyy HH:mm");
             AddText(parent, "UpdatedLine", Tr("Дата обновления: ", "Update date: ") + date, 17f, ColTag, TextAnchor.MiddleLeft, 214f, 224f, 500f, 24f, false, 17f);
-            AddText(parent, "VersionLine", Tr("Версия: ", "Version: ") + (string.IsNullOrEmpty(m.Info.Version) ? "—" : m.Info.Version), 17f, ColTag, TextAnchor.MiddleLeft, 214f, 252f, 400f, 24f, false, 17f);
+            string shownVersion = m.Info.Version;
+            if (string.IsNullOrEmpty(shownVersion))
+            {
+                UpdateResult verChk;
+                if (_checks.TryGetValue(KeyOf(m.BasePath), out verChk) && !string.IsNullOrEmpty(verChk.Tag))
+                {
+                    shownVersion = verChk.Tag;
+                }
+            }
+            AddText(parent, "VersionLine", Tr("Версия: ", "Version: ") + (string.IsNullOrEmpty(shownVersion) ? "—" : shownVersion), 17f, ColTag, TextAnchor.MiddleLeft, 214f, 252f, 400f, 24f, false, 17f);
             string state = m.Enabled ? Tr("Включён", "Enabled") : Tr("Отключён", "Disabled");
             Color stateCol = m.Enabled ? ColGood : ColDim;
             AddText(parent, "StateLine", Tr("Состояние: ", "State: ") + state, 17f, stateCol, TextAnchor.MiddleLeft, 640f, 252f, 400f, 24f, false, 17f);
@@ -2653,6 +2677,14 @@ namespace GHPCModsMenu
             AddText(parent, "ReqLine", Tr("Нужен для: ", "Required by: ") + reqLine, 16f, ColTag, TextAnchor.UpperLeft, 44f, 406f, 1092f, 24f, true, 16f);
 
             string desc = string.IsNullOrEmpty(m.Description) ? Tr("Описание не указано.", "No description.") : m.Description;
+            if (RuApi.Loaded && RuApi.Enabled && !string.IsNullOrEmpty(m.Description))
+            {
+                string translated = RuApi.Translate(m.Description);
+                if (!string.IsNullOrEmpty(translated) && translated != m.Description)
+                {
+                    desc = translated;
+                }
+            }
             if (desc.Length > 1500)
             {
                 desc = desc.Substring(0, 1497) + "...";
@@ -2720,8 +2752,7 @@ namespace GHPCModsMenu
             {
                 AddButton(parent, "OpenPage", Tr("Нет ссылки", "No link"), 636f, 676f, 160f, 42f, null, ColBtn, Color.white, 16f).interactable = false;
             }
-            AddButton(parent, "Support", Tr("Поддержать автора", "Support author"), 804f, 676f, 130f, 42f, delegate { OpenUrl("https://boosty.to/zveroboy125"); }, ColBtn, Color.white, 16f);
-            AddButton(parent, "Close", Tr("Закрыть", "Close"), 942f, 676f, 120f, 42f, Close, ColBtn, Color.white, 16f);
+            AddButton(parent, "Close", Tr("Закрыть", "Close"), 804f, 676f, 332f, 42f, Close, ColBtn, Color.white, 16f);
             _notice = null;
         }
 
@@ -2899,7 +2930,8 @@ namespace GHPCModsMenu
                     return;
                 }
                 if (!url.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)
-                    && !url.StartsWith("https://steamcommunity.com/", StringComparison.OrdinalIgnoreCase))
+                    && !url.StartsWith("https://steamcommunity.com/", StringComparison.OrdinalIgnoreCase)
+                    && !url.StartsWith("https://boosty.to/", StringComparison.OrdinalIgnoreCase))
                 {
                     ShowNotice(Tr("Ссылка отклонена: разрешены только GitHub и Steam.", "Link rejected: only GitHub and Steam are allowed."), ColWarn);
                     return;
@@ -3106,6 +3138,29 @@ namespace GHPCModsMenu
             if (method != null)
             {
                 method.Invoke(null, new object[] { ru });
+            }
+        }
+
+        public static string Translate(string text)
+        {
+            Type type = FindType();
+            if (type == null || string.IsNullOrEmpty(text))
+            {
+                return text;
+            }
+            MethodInfo method = type.GetMethod("Translate", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[] { typeof(string) }, null);
+            if (method == null)
+            {
+                return text;
+            }
+            try
+            {
+                object result = method.Invoke(null, new object[] { text });
+                return (result is string) ? (string)result : text;
+            }
+            catch
+            {
+                return text;
             }
         }
     }
