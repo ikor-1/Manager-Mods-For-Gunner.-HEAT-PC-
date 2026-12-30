@@ -19,7 +19,7 @@ Version: **1.1.0**. Author: **ZVerOboy125**.
 - Enable and disable mods, plus **Enable all** and **Disable all** buttons. Changes apply after a game restart. A disabled mod gets the `.disabled` extension.
 - Mod deletion with confirmation (second click or a 4-second wait). Deletes the DLL, `modinfo`, `.cache`, `.cfg` and `.bak` files.
 - Mod details page: icon, ID, author, type, update date, version, state, dependencies, "Required by" line, description and the mod page button.
-- Auto-detection when data is missing from `modinfo`: author comes from `MelonInfo`, GitHub owner or DLL; category comes from metadata, name, description and DLL type names; date comes from the GitHub release date or the file modification date.
+- Auto-detection when data is missing from `modinfo`: author comes from `MelonInfo`, GitHub owner or DLL; category comes from metadata, name, description and DLL type names; version comes from the GitHub release tag when it is available; date comes from the GitHub release date or the file modification date.
 - Dependencies: reads `dependencies`, `depends` and `requires` fields from `modinfo`, and DLL assembly references through Mono.Cecil. The manager shows dependencies and warns when you disable a mod that other mods need.
 - GitHub update checks: automatically at startup and with the **Check for updates** button. The **Update all mods** button updates all mods in a row with progress.
 - Updates create a `.bak` backup, verify SHA-256 (`digest` from GitHub), and show download errors in the panel and in `MelonLoader/Latest.log`.
@@ -70,6 +70,7 @@ The manager reads the `<DLLName>.modinfo.json` file next to the mod DLL. A `modi
   "description": "Short mod description for the details page.",
   "updated": "30.12.2026",
   "github": "https://github.com/owner/repo",
+  "steam": "1234567890",
   "image": "MyMod.png",
   "dependencies": ["CoreLib", "OtherMod"]
 }
@@ -91,7 +92,7 @@ The manager reads the `<DLLName>.modinfo.json` file next to the mod DLL. A `modi
 | `image` | Image file name. The `icon` field also works. |
 | `dependencies` | Dependencies. `depends` and `requires` also work. A string or a JSON array is accepted. |
 
-If `modinfo` has no author, the manager takes it from the `MelonInfo` attribute, then from the GitHub repository owner. Category is searched in metadata, name, description, then in DLL type and method names. The date comes from `modinfo`, then from the GitHub release date, then from the DLL modification date.
+If `modinfo` has no author, the manager takes it from the `MelonInfo` attribute, then from the GitHub repository owner. Category is searched in metadata, name, description, then in DLL type and method names. Version comes from `modinfo`, then from the GitHub release tag when a check is available. The date comes from `modinfo`, then from the GitHub release date, then from the DLL modification date.
 
 ### How to attach an image
 
