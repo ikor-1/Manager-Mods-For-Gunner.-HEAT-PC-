@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "date": "30.12.2026",
   "author": "ZVerOboy125",
-  "description": "Панель модов в главном меню GHPC: список модов, включение и отключение, поиск, категории, обновление с GitHub и страница подробностей мода.",
+  "description": "Mods panel in the GHPC main menu: mod list, enable and disable, search, categories, GitHub updates and mod details page.",
   "github": "https://github.com/ikor-1/Manager-Mods-For-Gunner.-HEAT-PC-/releases/tag/GHPC",
   "steam": "",
   "image": "GHPCModsMenu.png"
