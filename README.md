@@ -1,7 +1,7 @@
 # GHPC Mods Menu
 
 Mod manager for **Gunner, HEAT, PC! (GHPC)**.  
-Version: **1.1.0**. Author: **ZVerOboy125**.
+Version: **1.2.1**. Author: **ZVerOboy125**.
 
 ## Author and links
 
@@ -65,7 +65,7 @@ The manager reads the `<DLLName>.modinfo.json` file next to the mod DLL. A `modi
   "id": "MyMod",
   "name": "My Mod",
   "category": "vehicles",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "YourName",
   "description": "Short mod description for the details page.",
   "updated": "30.12.2026",
@@ -130,12 +130,12 @@ Full links also work:
 ```text
 https://github.com/owner/repo
 https://github.com/owner/repo/tree/main
-https://github.com/owner/repo/releases/tag/1.2.0
+https://github.com/owner/repo/releases/tag/1.2.1
 ```
 
 The manager shows a "Mod page" link and an update check button. For automatic updates, publish a GitHub release:
 
-- the release tag or name must look like a version (`1.2.0`, `v1.2.0`);
+- the release tag or name must look like a version (`1.2.1`, `v1.2.1`);
 - attach a ZIP or DLL to the release. The manager selects the file by ID, mod name or DLL name match; the ZIP must contain a DLL;
 - if GitHub provides SHA-256 (`digest`), the manager verifies the file hash;
 - `version` in `modinfo.json` must match the release version, or the manager will offer an update.
@@ -186,7 +186,7 @@ Mods/
 - GHPC `0.1.0-alpha+20261222` (PC, Steam), Unity `2022.3.62f2`.
 - MelonLoader `0.7.5 Open-Beta` (`net35`, x64).
 - Windows 10/11.
-- Tested with the `GHPC_Russian` localization mod version `1.0.0`. The localization mod is not part of this mod and is not modified.
+- Tested with the `GHPC_Russian` localization mod version `1.2.2`. The localization mod is not part of this mod and is not modified.
 
 ## License
 
