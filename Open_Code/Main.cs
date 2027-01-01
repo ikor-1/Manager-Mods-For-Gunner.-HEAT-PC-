@@ -21,10 +21,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-[assembly: MelonInfo(typeof(GHPCModsMenu.ModsMenuMod), "GHPC Mods Menu", "1.1.0", "ZVerOboy125", null)]
+[assembly: MelonInfo(typeof(GHPCModsMenu.ModsMenuMod), "GHPC Mods Menu", "1.2.2", "ZVerOboy125", null)]
 [assembly: MelonGame(null, null)]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("1.2.2.0")]
 
 namespace GHPCModsMenu
 {
@@ -210,6 +210,7 @@ namespace GHPCModsMenu
                 _panel.Close();
             }
             _lang.Destroy();
+            RuApi.ResetCache();
         }
 
         private void OnUpdateLoop()
@@ -680,6 +681,15 @@ namespace GHPCModsMenu
 
     internal static class ModUpdates
     {
+        private static string Tr(string ru, string en)
+        {
+            if (!RuApi.Loaded || !RuApi.Enabled)
+            {
+                return en;
+            }
+            return ru;
+        }
+
         private const int TimeoutMs = 15000;
 
         private sealed class NoReleaseException : Exception
@@ -730,7 +740,7 @@ namespace GHPCModsMenu
                 ReleaseInfo release = GetLatest(info.GithubRepo, dllPath, info);
                 result.Tag = release.Tag;
                 result.ReleaseDate = release.Published;
-                if (!string.IsNullOrEmpty(info.Version) && string.Equals(NormVer(info.Version), NormVer(release.Tag), StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(info.Version) && CompareVersions(info.Version, release.Tag) >= 0)
                 {
                     result.Status = "current";
                 }
@@ -765,13 +775,13 @@ namespace GHPCModsMenu
                 {
                     if ((int)resp.StatusCode == 403)
                     {
-                        return "GitHub ограничил запросы (лимит), попробуйте позже";
+                        return Tr("GitHub ограничил запросы (лимит), попробуйте позже", "GitHub rate limit exceeded, try again later");
                     }
                     if ((int)resp.StatusCode == 404)
                     {
-                        return "Репозиторий или релиз не найден";
+                        return Tr("Репозиторий или релиз не найден", "Repository or release not found");
                     }
-                    return "Ошибка GitHub: " + (int)resp.StatusCode;
+                    return Tr("Ошибка GitHub: ", "GitHub error: ") + (int)resp.StatusCode;
                 }
             }
             return ex.Message;
@@ -798,7 +808,7 @@ namespace GHPCModsMenu
             {
                 ReleaseInfo release = GetLatest(info.GithubRepo, dllPath, info);
                 result.Tag = release.Tag;
-                if (!string.IsNullOrEmpty(info.Version) && string.Equals(NormVer(info.Version), NormVer(release.Tag), StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(info.Version) && CompareVersions(info.Version, release.Tag) >= 0)
                 {
                     result.Status = "current";
                     return result;
@@ -811,7 +821,7 @@ namespace GHPCModsMenu
                     if (!HashMatches(temp, release.Digest))
                     {
                         result.Status = "failed";
-                        result.Detail = "Хеш файла не совпал с релизом";
+                        result.Detail = Tr("Хеш файла не совпал с релизом", "File hash did not match the release");
                         return result;
                     }
                 }
@@ -825,7 +835,7 @@ namespace GHPCModsMenu
                     if (!InstallZip(temp, targetDir, basePath, enabled))
                     {
                         result.Status = "failed";
-                        result.Detail = "В архиве нет DLL";
+                        result.Detail = Tr("В архиве нет DLL", "The archive has no DLL");
                         return result;
                     }
                 }
@@ -945,9 +955,9 @@ namespace GHPCModsMenu
                     }
                     if (exists)
                     {
-                        throw new NoReleaseException("В репозитории нет релизов GitHub");
+                        throw new NoReleaseException(Tr("В репозитории нет релизов GitHub", "The repository has no GitHub releases"));
                     }
-                    throw new Exception("Репозиторий GitHub не найден");
+                    throw new Exception(Tr("Репозиторий GitHub не найден", "GitHub repository not found"));
                 }
                 throw;
             }
@@ -964,7 +974,7 @@ namespace GHPCModsMenu
             release.Tag = LooksLikeVersion(name) ? name.Trim() : tag;
             if (release.Tag.Length == 0)
             {
-                throw new Exception("В релизе нет тега версии");
+                throw new Exception(Tr("В релизе нет тега версии", "The release has no version tag"));
             }
             JArray assets = obj["assets"] as JArray;
             if (assets != null)
@@ -993,6 +1003,7 @@ namespace GHPCModsMenu
                             zipCandidate.Url = url;
                             zipCandidate.Name = (string)asset["name"] ?? "";
                             zipCandidate.Digest = digest;
+                            zipCandidate.Published = release.Published;
                         }
                     }
                     else if (url.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
@@ -1005,6 +1016,7 @@ namespace GHPCModsMenu
                             dllCandidate.Url = url;
                             dllCandidate.Name = (string)asset["name"] ?? "";
                             dllCandidate.Digest = digest;
+                            dllCandidate.Published = release.Published;
                         }
                     }
                 }
@@ -1014,11 +1026,15 @@ namespace GHPCModsMenu
                     release.Url = best.Url;
                     release.Name = best.Name;
                     release.Digest = best.Digest;
+                    if (best.Published != DateTime.MinValue)
+                    {
+                        release.Published = best.Published;
+                    }
                 }
             }
             if (release.Url.Length == 0)
             {
-                throw new Exception("В релизе нет файла .zip или .dll");
+                throw new Exception(Tr("В релизе нет файла .zip или .dll", "The release has no .zip or .dll file"));
             }
             return release;
         }
@@ -1076,6 +1092,31 @@ namespace GHPCModsMenu
         private static string NormVer(string v)
         {
             return (v ?? "").Trim().TrimStart('v', 'V');
+        }
+
+        private static int CompareVersions(string a, string b)
+        {
+            string[] pa = NormVer(a).Split('.');
+            string[] pb = NormVer(b).Split('.');
+            int n = Math.Max(pa.Length, pb.Length);
+            for (int i = 0; i < n; i++)
+            {
+                int x = 0;
+                int y = 0;
+                if (i < pa.Length)
+                {
+                    int.TryParse(Regex.Match(pa[i], "^\\d+").Value, out x);
+                }
+                if (i < pb.Length)
+                {
+                    int.TryParse(Regex.Match(pb[i], "^\\d+").Value, out y);
+                }
+                if (x != y)
+                {
+                    return x.CompareTo(y);
+                }
+            }
+            return 0;
         }
 
         private static string HttpGet(string url)
@@ -1900,6 +1941,18 @@ namespace GHPCModsMenu
                         continue;
                     }
                     string basePath = GetBasePath(file);
+                    ModEntry existingEntry = _mods.FirstOrDefault(e => string.Equals(e.BasePath, basePath, StringComparison.OrdinalIgnoreCase));
+                    if (existingEntry != null)
+                    {
+                        if (enabled && !existingEntry.Enabled)
+                        {
+                            _mods.Remove(existingEntry);
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
                     string dllName = System.IO.Path.GetFileName(basePath);
                     bool isSelf = string.Equals(dllName, SelfDllName, StringComparison.OrdinalIgnoreCase);
                     ModInfo info = new ModInfo();
@@ -1925,7 +1978,7 @@ namespace GHPCModsMenu
                     }
                     if (string.IsNullOrEmpty(author))
                     {
-                        author = "Не указан";
+                        author = Tr("Не указан", "Unknown");
                     }
                     ModEntry entry = new ModEntry();
                     entry.Path = file;
@@ -2396,7 +2449,35 @@ namespace GHPCModsMenu
             }
 
             List<RowItem> rows = BuildRows();
-            int pages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
+            if (rows.Count == 0)
+            {
+                string empty = (_mods.Count == 0) ? Tr("В папке Mods пока нет модов.", "There are no mods in the Mods folder yet.") : Tr("Ничего не найдено.", "Nothing found.");
+                AddText(t, "Empty", empty, 18f, ColDim, TextAnchor.MiddleCenter, 44f, 142f, 1092f, 30f, false, 18f);
+            }
+            List<int> pageStarts = new List<int>();
+            if (rows.Count > 0)
+            {
+                int i = 0;
+                while (i < rows.Count)
+                {
+                    pageStarts.Add(i);
+                    int e = Math.Min(rows.Count, i + PageSize);
+                    if (e < rows.Count && e > i && rows[e - 1].Header != null)
+                    {
+                        e--;
+                    }
+                    if (e <= i)
+                    {
+                        e = i + 1;
+                    }
+                    i = e;
+                }
+            }
+            else
+            {
+                pageStarts.Add(0);
+            }
+            int pages = Math.Max(1, pageStarts.Count);
             if (_page >= pages)
             {
                 _page = pages - 1;
@@ -2405,14 +2486,10 @@ namespace GHPCModsMenu
             {
                 _page = 0;
             }
-            if (rows.Count == 0)
-            {
-                string empty = (_mods.Count == 0) ? Tr("В папке Mods пока нет модов.", "There are no mods in the Mods folder yet.") : Tr("Ничего не найдено.", "Nothing found.");
-                AddText(t, "Empty", empty, 18f, ColDim, TextAnchor.MiddleCenter, 44f, 142f, 1092f, 30f, false, 18f);
-            }
-            int start = _page * PageSize;
+            int start = (rows.Count == 0) ? 0 : pageStarts[_page];
+            int end = (rows.Count == 0) ? 0 : ((_page + 1 < pageStarts.Count) ? pageStarts[_page + 1] : rows.Count);
             float y = 134f;
-            for (int idx = start; idx < Math.Min(rows.Count, start + PageSize); idx++)
+            for (int idx = start; idx < end; idx++)
             {
                 RowItem item = rows[idx];
                 if (item.Header != null)
@@ -2452,8 +2529,8 @@ namespace GHPCModsMenu
             }, ColBtn, Color.white, 16f);
             AddButton(t, "AllOn", Tr("Вкл. все", "Enable all"), 618f, 676f, 90f, 42f, delegate { SetAll(true); }, ColBtn, Color.white, 15f);
             AddButton(t, "AllOff", Tr("Выкл. все", "Disable all"), 716f, 676f, 90f, 42f, delegate { SetAll(false); }, ColBtn, Color.white, 15f);
-            AddButton(t, "Close", Tr("Закрыть", "Close"), 942f, 676f, 194f, 42f, Close, ColBtn, Color.white, 17f);
-            AddButton(t, "SupportMarked", "Support author", 390f, 724f, 200f, 42f, delegate { OpenUrl("https://boosty.to/zveroboy125"); }, ColBtn, Color.white, 16f);
+            AddButton(t, "Close", Tr("Закрыть", "Close"), 982f, 676f, 154f, 42f, Close, ColBtn, Color.white, 17f);
+            AddButton(t, "SupportMarked", Tr("Поддержать автора", "Support author"), 814f, 676f, 160f, 42f, delegate { OpenUrl("https://boosty.to/zveroboy125"); }, ColBtn, Color.white, 16f);
 
             if (pages > 1)
             {
@@ -2469,7 +2546,6 @@ namespace GHPCModsMenu
                     BuildContent();
                 }, ColBtn, Color.white, 18f);
             }
-            _notice = null;
         }
 
         private void BuildRow(Transform parent, ModEntry m, float y)
@@ -2753,7 +2829,6 @@ namespace GHPCModsMenu
                 AddButton(parent, "OpenPage", Tr("Нет ссылки", "No link"), 636f, 676f, 160f, 42f, null, ColBtn, Color.white, 16f).interactable = false;
             }
             AddButton(parent, "Close", Tr("Закрыть", "Close"), 804f, 676f, 332f, 42f, Close, ColBtn, Color.white, 16f);
-            _notice = null;
         }
 
         private static int CatIndex(string key)
@@ -2933,7 +3008,7 @@ namespace GHPCModsMenu
                     && !url.StartsWith("https://steamcommunity.com/", StringComparison.OrdinalIgnoreCase)
                     && !url.StartsWith("https://boosty.to/", StringComparison.OrdinalIgnoreCase))
                 {
-                    ShowNotice(Tr("Ссылка отклонена: разрешены только GitHub и Steam.", "Link rejected: only GitHub and Steam are allowed."), ColWarn);
+                    ShowNotice(Tr("Ссылка отклонена: разрешены только GitHub, Steam и Boosty.", "Link rejected: only GitHub, Steam and Boosty are allowed."), ColWarn);
                     return;
                 }
                 Process.Start(url);
@@ -2950,7 +3025,14 @@ namespace GHPCModsMenu
             {
                 if (Directory.Exists(_modDir))
                 {
-                    Process.Start("explorer.exe", "\"" + _modDir + "\"");
+                    if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+                    {
+                        Process.Start("explorer.exe", "\"" + _modDir + "\"");
+                    }
+                    else
+                    {
+                        Process.Start(new ProcessStartInfo { FileName = _modDir, UseShellExecute = true });
+                    }
                 }
             }
             catch (Exception ex)
@@ -3107,8 +3189,15 @@ namespace GHPCModsMenu
             }
         }
 
+        private static Type _cachedType;
+        private static bool _typeSearched;
+
         public static Type FindType()
         {
+            if (_typeSearched)
+            {
+                return _cachedType;
+            }
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
             foreach (Assembly assembly in assemblies)
             {
@@ -3117,14 +3206,23 @@ namespace GHPCModsMenu
                     Type type = assembly.GetType("GHPC_Russian.Ru", false);
                     if (type != null)
                     {
-                        return type;
+                        _cachedType = type;
+                        _typeSearched = true;
+                        return _cachedType;
                     }
                 }
                 catch
                 {
                 }
             }
+            _typeSearched = true;
             return null;
+        }
+
+        public static void ResetCache()
+        {
+            _cachedType = null;
+            _typeSearched = false;
         }
 
         public static void SetEnabled(bool ru)
