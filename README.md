@@ -1,7 +1,7 @@
 # GHPC Mods Menu
 
 Mod manager for **Gunner, HEAT, PC! (GHPC)**.  
-Version: **1.1.0**. Author: **ZVerOboy125**.
+Version: **1.2.2**. Author: **ZVerOboy125**.
 
 ## Author and links
 
