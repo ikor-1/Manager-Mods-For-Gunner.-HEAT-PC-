@@ -1,0 +1,25 @@
+-nologo
+-target:library
+-langversion:7.3
+-nostdlib+
+-optimize+
+-debug-
+-out:build\GHPCModsMenu.dll
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\mscorlib.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\System.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\System.Core.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\System.IO.Compression.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\System.IO.Compression.FileSystem.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\netstandard.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\UnityEngine.CoreModule.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\UnityEngine.UI.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\UnityEngine.UIModule.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\UnityEngine.InputLegacyModule.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\UnityEngine.ImageConversionModule.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\UnityEngine.TextRenderingModule.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\Rewired_Core.dll"
+-r:"C:\Games\Gunner, HEAT, PC\GHPC_Data\Managed\Unity.TextMeshPro.dll"
+-r:"C:\Games\Gunner, HEAT, PC\MelonLoader\net35\MelonLoader.dll"
+-r:"C:\Games\Gunner, HEAT, PC\MelonLoader\net35\Mono.Cecil.dll"
+-r:"C:\Games\Gunner, HEAT, PC\MelonLoader\net35\Newtonsoft.Json.dll"
+src\GHPCModsMenu\Main.cs
